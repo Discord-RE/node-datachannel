@@ -197,6 +197,12 @@ export const PacingHandler: {
   new (bitsPerSecond: number, sendInterval: number): PacingHandler;
 } = nodeDataChannel.PacingHandler;
 
+export interface PliHandler extends MediaHandler {}
+
+export const PliHandler: {
+  new (onPli: () => void): PliHandler;
+} = nodeDataChannel.PliHandler;
+
 export interface RtcpReceivingSession extends MediaHandler {
   getSyncTimestamps(): { rtpTimestamp: number; ntpTimestamp: bigint };
 }
@@ -269,6 +275,7 @@ export default {
   setSctpSettings,
   getLibraryVersion,
   PacingHandler,
+  PliHandler,
   RtcpReceivingSession,
   RtcpNackResponder,
   RtcpSrReporter,

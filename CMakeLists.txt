@@ -73,6 +73,7 @@ if(NOT NO_MEDIA)
         src/cpp/media-vp9rtppacketizer-wrapper.cpp
         src/cpp/media-mediahandler-helper.cpp
         src/cpp/media-pacinghandler-wrapper.cpp
+        src/cpp/media-plihandler-wrapper.cpp
         src/cpp/media-rtcpnackresponder-wrapper.cpp
         src/cpp/media-rtcpreceivingsession-wrapper.cpp
         src/cpp/media-rtcpsrreporter-wrapper.cpp

@@ -11,6 +11,7 @@
 #include "media-vp8rtppacketizer-wrapper.h"
 #include "media-vp9rtppacketizer-wrapper.h"
 #include "media-pacinghandler-wrapper.h"
+#include "media-plihandler-wrapper.h"
 #include "media-rtcpnackresponder-wrapper.h"
 #include "media-rtcpreceivingsession-wrapper.h"
 #include "media-rtcpsrreporter-wrapper.h"
@@ -37,6 +38,7 @@ Napi::Object InitAll(Napi::Env env, Napi::Object exports)
   VP8RtpPacketizerWrapper::Init(env, exports);
   VP9RtpPacketizerWrapper::Init(env, exports);
   PacingHandlerWrapper::Init(env, exports);
+  PliHandlerWrapper::Init(env, exports);
   RtcpNackResponderWrapper::Init(env, exports);
   RtcpReceivingSessionWrapper::Init(env, exports);
   RtcpSrReporterWrapper::Init(env, exports);

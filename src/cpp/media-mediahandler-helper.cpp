@@ -5,6 +5,7 @@
 #include "media-vp8rtppacketizer-wrapper.h"
 #include "media-vp9rtppacketizer-wrapper.h"
 #include "media-pacinghandler-wrapper.h"
+#include "media-plihandler-wrapper.h"
 #include "media-rtcpnackresponder-wrapper.h"
 #include "media-rtcpreceivingsession-wrapper.h"
 #include "media-rtcpsrreporter-wrapper.h"
@@ -25,6 +26,8 @@ std::shared_ptr<rtc::MediaHandler> asMediaHandler(const Napi::Object &val)
     mediaHandler = VP9RtpPacketizerWrapper::Unwrap(val)->getPacketizerInstance();
   else if (val.InstanceOf(PacingHandlerWrapper::constructor.Value()))
     mediaHandler = PacingHandlerWrapper::Unwrap(val)->getHandlerInstance();
+  else if (val.InstanceOf(PliHandlerWrapper::constructor.Value()))
+    mediaHandler = PliHandlerWrapper::Unwrap(val)->getPliHandlerInstance();
   else if (val.InstanceOf(RtcpNackResponderWrapper::constructor.Value()))
     mediaHandler = RtcpNackResponderWrapper::Unwrap(val)->getResponderInstance();
   else if (val.InstanceOf(RtcpReceivingSessionWrapper::constructor.Value()))
