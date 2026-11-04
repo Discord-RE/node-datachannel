@@ -1,6 +1,7 @@
 {
   "name": "@lng2004/node-datachannel",
   "version": "0.33.2-20260921",
+  "//": "NOTE: When bumping 'version', also update all @node-datachannel/* packages in 'optionalDependencies' below!",
   "description": "WebRTC For Node.js and Electron. libdatachannel node bindings.",
   "main": "./dist/cjs/lib/index.cjs",
   "module": "./dist/esm/lib/index.mjs",
@@ -41,7 +42,8 @@
     "build:tsc": "rimraf dist && rollup -c",
     "build:tsc:watch": "rollup -c -w",
     "clean": "rimraf dist build npm",
-    "lint": "eslint . --ext .ts --ext .mts",
+    "lint": "eslint . --ext .ts --ext .mts && npm run verify-versions",
+    "verify-versions": "node scripts/verify-platform-versions.js",
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
     "test:wpt": "npm run run:wpt:server & (sleep 8 && (npm run run:wpt:test | tee test/wpt-tests/last-test-results.md) )",
