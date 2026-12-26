@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-linux:
-    runs-on: ubuntu-22.04
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
         node-version: [24]
@@ -33,9 +33,13 @@ jobs:
           - arch: amd64
             triple_arch: x86_64
             node_arch: x64
+            runner: ubuntu-22.04
+            openssl_target: linux-x86_64
           - arch: arm64
             triple_arch: aarch64
             node_arch: arm64
+            runner: ubuntu-22.04-arm
+            openssl_target: linux-aarch64
             flags: -march=armv8-a -fPIC
 
           # Platform + Arch overrides (needed for proper toolchain)
@@ -51,10 +55,10 @@ jobs:
             gxx: aarch64-linux-gnu-g++
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
 
@@ -62,12 +66,6 @@ jobs:
         run: npm install --ignore-scripts
         env:
           CI: true
-
-      - if: matrix.arch != 'amd64'
-        name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-        with:
-          platforms: ${{ matrix.arch }}
 
       - name: Install system dependencies
         run: |
@@ -86,6 +84,12 @@ jobs:
           --build-arg node_version=${{ matrix.node-version }}
           --build-arg gcc_install="${{ matrix.gcc_install }}"
 
+      - name: Cache OpenSSL
+        uses: actions/cache@v6
+        with:
+          path: _openssl
+          key: openssl-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('scripts/openssl-version.sh', 'scripts/build-openssl.sh') }}
+
       - name: Build
         run: |
           sudo podman run --rm \
@@ -94,12 +98,14 @@ jobs:
             -e LIBC=${{ matrix.libc }} \
             -e GCC=${{ matrix.gcc }} \
             -e GXX=${{ matrix.gxx }} \
+            -e CC=${{ matrix.gcc }} \
             -e CI=true \
             -v ${{ github.workspace }}:/usr/app \
             --platform linux/${{ matrix.arch }} \
             -w /usr/app \
             ndc-buildroot:${{ matrix.platform }}-${{ matrix.arch }} \
-            npx cmake-js build --CDCMAKE_TOOLCHAIN_FILE:FILEPATH=./cmake/toolchain/ci.cmake
+            sh -c 'scripts/build-openssl.sh ${{ matrix.openssl_target }} /usr/app/_openssl &&
+              npx cmake-js build --CDCMAKE_TOOLCHAIN_FILE:FILEPATH=./cmake/toolchain/ci.cmake --CDOPENSSL_ROOT_DIR=/usr/app/_openssl'
 
       - name: Test
         run: >
@@ -114,7 +120,7 @@ jobs:
         run: node scripts/prepare-platform-packages.js linux-${{ matrix.node_arch }}-${{ matrix.libc_suffix }}
 
       - name: Upload Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: package-linux-${{ matrix.node_arch }}-${{ matrix.libc_suffix }}
           path: npm/linux-${{ matrix.node_arch }}-${{ matrix.libc_suffix }}

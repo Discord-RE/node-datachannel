@@ -10,7 +10,7 @@ RUN echo "deb https://deb.debian.org/debian bookworm-backports main" >> /etc/apt
     apt update && \
     apt install -y --no-install-recommends \
         build-essential \
-        libssl-dev \
+        perl \
         ninja-build \
         ${gcc_install} && \
     apt install -y --no-install-recommends -t bookworm-backports cmake && \
